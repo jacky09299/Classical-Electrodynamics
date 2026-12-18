@@ -1,0 +1,56 @@
+# Category and subcategory order controls the catalogue and sidebar.
+# List each article once using its filename without .md.
+Pure Mathematics:
+  description: '不涉及任何物理背景的純數學理論與工具（如向量分析積分定理、$\mathbb{R}^n$ 拓撲與實分析、線性代數、微分方程基礎、函數空間、廣義函數與特殊函數等），作為後續各單元的先備知識。'
+  subcategories:
+    Topology and Real Analysis:
+      - rn-topology
+      - ck-functions-on-closures
+    Vector Calculus and Integral Theorems:
+      - c1-boundaries-and-outward-normals
+      - gauss-divergence-theorem
+    Geometric Measure Theory:
+      - finite-perimeter-and-gauss-green
+Introduction and Survey:
+  description: '電磁學的基本概念與整體架構。'
+Introduction to Electrostatics:
+  description: '靜電學基本理論。'
+Boundary-Value Problems in Electrostatics:
+  description: '靜電學邊界值問題。'
+  articles:
+    - greens-first-identity
+    - greens-second-identity
+    - uniqueness-of-dirichlet-problem
+    - greens-functions-for-poissons-equation
+Multipoles, Electrostatics of Macroscopic Media, Dielectrics:
+  description: '多極展開、巨觀介質靜電學與介電質。'
+Magnetostatics, Faraday's Law, Quasi-Static Fields:
+  description: '靜磁學、法拉第定律與準靜態場。'
+Maxwell Equations, Conservation Laws:
+  description: 'Maxwell 方程組與守恆定律。'
+Plane Electromagnetic Waves and Wave Propagation:
+  description: '平面電磁波與波動傳播。'
+Waveguides, Resonant Cavities, and Optical Fibers:
+  description: '波導、共振腔與光纖。'
+Radiating Systems, Multipole Fields and Radiation:
+  description: '輻射系統、多極場與輻射。'
+Scattering and Diffraction:
+  description: '散射與繞射。'
+Special Theory of Relativity:
+  description: '狹義相對論。'
+  articles:
+    - lorentz-transformations-and-proper-time
+    - relativistic-momentum-and-energy
+Dynamics of Relativistic Particles and Electromagnetic Fields:
+  description: '相對論性粒子與電磁場的動力學。'
+  articles:
+    - lorentz-force-and-power
+    - relativistic-motion-in-a-uniform-magnetic-field
+Collisions, Energy Loss, and Scattering of Charged Particles, Cherenkov and Transition Radiation:
+  description: '帶電粒子碰撞、能量損失、散射、契忍可夫輻射與轉換輻射。'
+Radiation by Moving Charges:
+  description: '運動電荷的輻射。'
+Bremsstrahlung, Radiative Beta Processes:
+  description: '制動輻射與輻射性 \(\beta\) 過程。'
+Radiation Damping, Classical Models of Charged Particles:
+  description: '輻射阻尼與帶電粒子的古典模型。'

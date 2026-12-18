@@ -1,0 +1,13 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# MkDocs
+site/
+
+# OS
+.DS_Store
+Thumbs.db

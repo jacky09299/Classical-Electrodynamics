@@ -1,0 +1,72 @@
+# 尚未撰寫之先備數學主題清單（供自動建立完整先備知識樹）
+# 發布時將先備主題 ID 清單移入同名文章的 frontmatter，再移除此處的項目。
+
+lebesgue-l1-and-convergence-theorems:
+  title: "Lebesgue 可積空間 L¹(Ω) 與極限收斂定理"
+  prerequisites: []
+
+radon-and-hausdorff-measures:
+  title: "Radon 測度與 Hausdorff 測度"
+  prerequisites:
+    - lebesgue-l1-and-convergence-theorems
+    - rn-topology
+
+rectifiable-sets-and-blow-ups:
+  title: "可求長集合與 Radon 測度的放大極限"
+  prerequisites:
+    - radon-and-hausdorff-measures
+
+finite-perimeter-compactness:
+  title: "局部周長緊緻性、光滑逼近與等周不等式"
+  prerequisites:
+    - radon-and-hausdorff-measures
+    - gauss-divergence-theorem
+
+ck-function-spaces-and-hypersurfaces:
+  title: "高維 Cᵏ(Ω̄) 函數空間與逐段 C¹ 超曲面"
+  prerequisites:
+    - ck-functions-on-closures
+    - c1-boundaries-and-outward-normals
+
+l2-inner-product-spaces:
+  title: "L²(Ω) 複內積空間與對稱算子"
+  prerequisites:
+    - lebesgue-l1-and-convergence-theorems
+
+asymptotic-decay-and-unbounded-domains:
+  title: "無界區域漸近分析與 O(|x|⁻²) 邊界條件"
+  prerequisites:
+    - rn-topology
+
+weak-maximum-principle-and-sobolev-spaces:
+  title: "橢圓方程弱極大值原理與 Sobolev 空間 H¹(Ω)"
+  prerequisites:
+    - rn-topology
+    - lebesgue-l1-and-convergence-theorems
+
+distributions-and-dirac-delta:
+  title: "廣義函數、測試函數空間與 Dirac Delta 分佈"
+  prerequisites:
+    - ck-function-spaces-and-hypersurfaces
+    - lebesgue-l1-and-convergence-theorems
+
+elliptic-dirichlet-existence:
+  title: "橢圓偏微分方程解的存在性理論"
+  prerequisites:
+    - rn-topology
+    - weak-maximum-principle-and-sobolev-spaces
+
+dirichlet-energy-and-variational-methods:
+  title: "變分法與 Dirichlet 能量泛函"
+  prerequisites:
+    - greens-first-identity
+
+sturm-liouville-theory:
+  title: "Sturm–Liouville 理論與特徵函數正交性"
+  prerequisites:
+    - l2-inner-product-spaces
+
+laplacian-eigenfunction-expansions:
+  title: "可分離區域上的 Laplacian 特徵函數展開"
+  prerequisites:
+    - sturm-liouville-theory

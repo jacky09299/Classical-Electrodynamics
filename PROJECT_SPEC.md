@@ -1,40 +1,14 @@
-# Project Specification
+# 古典電動力學的數學基礎
 
-**Project Name:** Mathematical Foundations of Classical Electrodynamics（古典電動力學的數學基礎）  
-**Purpose:** Classical Electrodynamics 的開放式繁體中文數學補充教材
+系統範圍、角色、版式與驗收門檻依[企業系統設計](design/古典電動力學的數學基礎%20企業系統重新分析.docx)。
 
-## 1. 核心理念
+| 角色 | 工作 |
+| --- | --- |
+| 讀者 | 從主題索引或段落連結開啟教材，查找先備、引註、版次與勘誤。 |
+| 投稿者 | 私下提交 Markdown、LaTeX 公式、引註與必要圖檔，以電子郵件確認指定版次的預覽和授權。 |
+| 審稿者 | 核對指定稿件版次的假設、論證、參考資料和先備知識，由編輯轉交去識別化的意見。 |
+| 維護者 | 在案卷中追蹤核可與確認，集中管理分類、先備與公開版次。 |
 
-本專案以 J. D. Jackson《Classical Electrodynamics》（第三版）及研究所電動力學課程脈絡作為參考起點，但不重寫或取代任何教科書，而是聚焦於補充推導背後常被略過的數學理論：
+公開站使用 MkDocs、在地 MathJax 資源及 GitHub Pages。私下案卷為存取受限的本機資料庫；收件、回信及審稿交接以人工處理。公開產物以主題識別碼及公開版次定位，可走訪固定引用網址。公開頁不包含私人稿件、審閱原件、信箱往返或雜湊。
 
-- 明確的數學定義與函數空間設定
-- 定理與恆等式成立所需的完整假設
-- 無跳步的證明與推導過程
-- 數學結構與古典電動力學物理問題之間的對應關係
-
-## 2. 網站架構與讀者假設
-
-本網站設定為物理系大二以上程度閱讀，預設讀者具備微積分與大學以前數學能力。文章 frontmatter 與 `data/planned_articles.yml` 記錄各主題的直接先備關係。網站建置時會遞迴展開關係，在 `Prerequisites` 產生分階段閱讀順序與知識樹，並標示需要自學的待撰寫主題。
-
-主分類、子分類與文章歸屬皆在 `data/article_categories.yml` 管理，每篇文章只登記一次。分類頁、側邊導覽及相關文章由這份檔案產生。文章平鋪存放於 `docs/articles/<slug>.md`，網址以檔名為準。[Classical Electrodynamics](docs/classical-electrodynamics/index.md)
-
-## 3. 文章標準與品質控管
-
-所有文章遵循 `docs/article-template.md` 的學術論文格式規範。純數學文章可省略 Physical Interpretation 與 Applications。正文以 `[1]`、`[2]` 等編號引註，文末以不編章節號的 `References` 列出引用文獻。
-
-1. Overview
-2. Prerequisites
-3. Definitions
-4. Assumptions
-5. Main Results
-6. Proofs and Derivations
-7. Physical Interpretation
-8. Applications
-
-透過 `scripts/check_articles.py` 與 `mkdocs build --strict` 在 CI 流程中檢查 metadata 完整性、分類登記、必要章節、站內連結及先備關係中的未知主題與循環依賴。
-
-## 4. 技術棧
-
-- **靜態網站生成器**：MkDocs + Material for MkDocs
-- **數學公式渲染**：PyMdown Extensions (`arithmatex`) + MathJax 3
-- **自動化與部署**：GitHub Actions + GitHub Pages
+發布須具備同一稿件版次的獨立審閱核可、作者確認、權利查核和成功建置。設計文件所定義的四人試讀與專業審閱需由真人執行，試讀結果留在私下案卷。

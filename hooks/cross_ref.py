@@ -1,179 +1,272 @@
-"""Generate article navigation and prerequisite guides from YAML metadata."""
-
+"""Build the public catalog, dependency paths, and edition pages."""
 from __future__ import annotations
 
+from html import escape
+import os
+from pathlib import Path
 import posixpath
 import re
-from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import yaml
 from mkdocs.exceptions import PluginError
+from mkdocs.structure.files import File, InclusionLevel
 
 from article_catalog import CATALOG_NAME, ArticleCatalog
 from prerequisite_graph import PREREQUISITES_HEADING, PrerequisiteGraph, parse_frontmatter
 
-_CATALOG: ArticleCatalog | None = None
-_ARTICLE_TITLES: dict[str, str] = {}
-_PREREQUISITES: PrerequisiteGraph | None = None
-_CATALOG_INDEX = "classical-electrodynamics/index.md"
-_CATALOG_HEADING = "## 主題分類"
-_PREREQUISITES_RE = re.compile(rf"^{re.escape(PREREQUISITES_HEADING)}[ \t]*$", re.MULTILINE)
+CATALOG_INDEX = "classical-electrodynamics/index.md"
+PRE_HEADING = re.compile(rf"^{re.escape(PREREQUISITES_HEADING)}[ \t]*$", re.M)
+HEADING = re.compile(r"^\s*<h1\b[^>]*>.*?</h1>", re.S)
+TOPIC_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
-def _rel_link(from_uri: str, to_uri: str) -> str:
-    from_dir = posixpath.dirname(from_uri) or "."
-    return posixpath.relpath(to_uri, start=from_dir)
+def relative(source, target):
+    return posixpath.relpath(target, posixpath.dirname(source) or ".")
 
 
-def _set_article_navigation(config, catalog: ArticleCatalog) -> None:
-    groups = []
-    for name, category in catalog.categories.items():
-        children = list(category.articles)
-        children.extend({group: articles} for group, articles in category.subcategories.items() if articles)
-        if children:
-            groups.append({name: children})
+def yaml_data(path):
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
-    for section in config["nav"]:
-        if isinstance(section, dict) and "Classical Electrodynamics" in section:
-            section["Classical Electrodynamics"] = [_CATALOG_INDEX, *groups]
-            break
+
+def edition_uri(slug, version):
+    return f"articles/{slug}--{version.lower()}.md"
 
 
 def on_files(files, config):
-    """Load the article catalog and prerequisite graph before constructing navigation."""
-    global _CATALOG, _PREREQUISITES, _ARTICLE_TITLES
-    docs_dir = Path(config["docs_dir"])
-    article_metadata = {}
-    for f in files:
-        if not f.is_documentation_page():
-            continue
-        src = f.src_uri
-        if not src.startswith("articles/"):
-            continue
-        meta, _ = parse_frontmatter(docs_dir / src)
-        if meta is None:
-            raise PluginError(f"{src}: missing or invalid YAML frontmatter")
-        article_metadata[src] = meta
-    data_dir = Path(config.config_file_path).resolve().parent / "data"
+    global catalog, graph, editions, article_sources, edition_pages, reports
+    root = Path(config.config_file_path).resolve().parent
+    data = root / "data"
+    editions, article_sources, edition_pages = {}, {}, {}
     try:
-        _CATALOG = ArticleCatalog(data_dir / CATALOG_NAME, article_metadata)
-        _PREREQUISITES = PrerequisiteGraph(data_dir / "planned_articles.yml", article_metadata)
-    except (ValueError, yaml.YAMLError, OSError) as exc:
+        for file in list(files):
+            if file.is_documentation_page() and file.src_uri.startswith("articles/"):
+                slug = Path(file.src_uri).stem
+                meta, _ = parse_frontmatter(Path(file.abs_src_path))
+                if not meta or not TOPIC_ID.fullmatch(slug):
+                    raise ValueError(f"{file.src_uri}: invalid article title metadata or topic ID")
+                article_sources[file.src_uri] = meta
+                file.inclusion = InclusionLevel.NOT_IN_NAV
+        catalog = ArticleCatalog(data / CATALOG_NAME, article_sources)
+        graph = PrerequisiteGraph(data / "planned_articles.yml", article_sources)
+        publications = yaml_data(data / "publications.yml")
+        reports = yaml_data(data / "errata.yml")
+        slugs = {Path(uri).stem for uri in article_sources}
+        if not isinstance(publications, dict) or publications.keys() - slugs:
+            raise ValueError("publications.yml: expected records for known article IDs")
+        if not isinstance(reports, dict) or reports.keys() - slugs:
+            raise ValueError("errata.yml: expected records for known article IDs")
+        for uri in article_sources:
+            slug = Path(uri).stem
+            record = publications.get(slug, {})
+            items = record.get("editions", [{"version": "P1"}])
+            if not items or [item.get("version") for item in items] != [
+                f"P{number}" for number in range(1, len(items) + 1)
+            ]:
+                raise ValueError(f"{slug}: edition numbers must be sequential from P1")
+            for item in items:
+                if not isinstance(item.get("authors", []), list) or not all(
+                    isinstance(name, str) and name.strip() for name in item.get("authors", [])
+                ):
+                    raise ValueError(f"{slug}: authors must be a list of names")
+                if item.get("license") not in (None, "CC BY 4.0"):
+                    raise ValueError(f"{slug}: unsupported article license")
+            edition_records = []
+            withdrawn = record.get("status") == "withdrawn"
+            if withdrawn and not record.get("notice"):
+                raise ValueError(f"{slug}: a withdrawal requires a public notice")
+            for item in items:
+                version = item["version"]
+                alias = edition_uri(slug, version)
+                snapshot = data / "editions" / slug / (version.lower() + ".md")
+                body_path = snapshot if item != items[-1] else root / "docs" / uri
+                if withdrawn:
+                    content = f"# {article_sources[uri]['title']}\n"
+                else:
+                    content = body_path.read_text(encoding="utf-8")
+                generated = File.generated(config, alias, content=content, inclusion=InclusionLevel.NOT_IN_NAV)
+                files.append(generated)
+                item = {**item, "url": generated.url}
+                edition_records.append(item)
+                edition_pages[alias] = (slug, item)
+            editions[slug] = {**record, "editions": edition_records, "latest": edition_records[-1]}
+            edition_pages[uri] = (slug, edition_records[-1])
+            for report in reports.get(slug, []):
+                if report.get("version") not in {item["version"] for item in items} or not all(
+                    report.get(field) for field in ("date", "summary", "status")
+                ):
+                    raise ValueError(f"{slug}: errata require date, summary, status and a known edition")
+                if report.get("url") and not re.fullmatch(
+                    r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/\d+", report["url"]
+                ):
+                    raise ValueError(f"{slug}: erratum URL must be a GitHub issue")
+    except (KeyError, AttributeError, TypeError, ValueError, yaml.YAMLError, OSError) as exc:
         raise PluginError(str(exc)) from exc
-    _ARTICLE_TITLES = {uri: meta["title"] for uri, meta in article_metadata.items()}
-    _set_article_navigation(config, _CATALOG)
+    for file in list(files):
+        parts = file.src_uri.split("/")
+        if len(parts) > 2 and parts[0] == "media":
+            if editions.get(parts[1], {}).get("status") == "withdrawn":
+                files.remove(file)
     return files
 
 
-def _article_link(current_uri: str, uri: str) -> str:
-    return f"[{_ARTICLE_TITLES[uri]}]({_rel_link(current_uri, uri)})"
+def prerequisite_content(slug, source, heading):
+    current = graph.topics[slug]
+    missing = set()
 
-
-def _render_catalog(catalog: ArticleCatalog, current_uri: str) -> str:
-    lines = [_CATALOG_HEADING, ""]
-    for number, (name, category) in enumerate(catalog.categories.items(), start=1):
-        lines.append(f"{number}. **{name}** — {category.description}")
-        lines.extend(f"    - {_article_link(current_uri, uri)}" for uri in category.articles)
-        for group, articles in category.subcategories.items():
-            if articles:
-                lines.append(f"    - **{group}**")
-                lines.extend(f"        - {_article_link(current_uri, uri)}" for uri in articles)
-    return "\n".join(lines) + "\n"
-
-
-def _render_related_articles(catalog: ArticleCatalog, current_uri: str) -> str:
-    category = catalog.article_categories[current_uri]
-    related = [
-        uri for uri, group in catalog.article_categories.items()
-        if uri != current_uri and group == category
-    ]
-    if not related:
-        return ""
-
-    lines = ["\n## Related Articles\n"]
-    lines.extend(f"- {_article_link(current_uri, uri)}" for uri in sorted(related, key=_ARTICLE_TITLES.get))
-    return "\n".join(lines) + "\n"
-
-
-def _render_prerequisites(graph: PrerequisiteGraph, current_uri: str) -> str:
-    current = graph.topics[Path(current_uri).stem]
-
-    def label(slug: str) -> str:
-        topic = graph.topics[slug]
-        if topic.src_uri == current_uri:
-            return f"本文（{topic.title}）"
+    def label(topic_id):
+        topic = graph.topics[topic_id]
         title = re.sub(r"([\\\[\]*_])", r"\\\1", topic.title)
-        if topic.src_uri is None:
-            return f"{title}（站內待撰寫，請先自學）"
-        return f"[{title}]({_rel_link(current_uri, topic.src_uri)})"
+        if topic.src_uri:
+            return f"[{title}]({relative(source, topic.src_uri)})"
+        missing.add(topic_id)
+        return f"[{title}](#topic-{topic_id})（待撰寫）"
 
-    def tree(roots: tuple[str, ...]) -> list[str]:
-        lines: list[str] = []
-        expanded: set[str] = set()
-
-        def add_branch(slug: str, indent: str) -> None:
-            if graph.topics[slug].src_uri == current_uri:
-                lines.append(f"{indent}- {label(slug)}")
-                return
-            dependencies = graph.topics[slug].prerequisites
-            if slug in expanded and dependencies:
-                lines.append(f"{indent}- {label(slug)}（先備分支同上）")
-                return
-            lines.append(f"{indent}- {label(slug)}")
-            expanded.add(slug)
-            for dependency in dependencies:
-                add_branch(dependency, indent + "    ")
-
-        for root in roots:
-            add_branch(root, "")
-        return lines
-
-    lines = [PREREQUISITES_HEADING, ""]
-    if current.prerequisites:
-        lines.extend([
-            "### 建議閱讀順序 { #prerequisite-reading-order }",
-            "",
-            "從第一階段開始。同階段主題可任選順序，學完後再進到下一階段。",
-            "",
-        ])
-        for number, stage in enumerate(graph.reading_stages(current.prerequisites), start=1):
-            lines.append(f"{number}. 第 {number} 階段")
-            lines.extend(f"    - {label(slug)}" for slug in stage)
-        lines.extend([
-            "",
-            "完成以上階段後，即可開始閱讀本文。",
-            "",
-            "### 先備知識樹 { #prerequisite-tree }",
-            "",
-            "每個主題下方的縮排項目須先學習。",
-            "",
-            *tree(current.prerequisites),
-        ])
+    lines = [heading, ""]
+    if not current.prerequisites:
+        lines.append("具備本站預設的微積分基礎即可閱讀本文。")
     else:
-        lines.append("具備本站預設的微積分基礎即可開始閱讀本文。")
+        lines += ['<details markdown="1" id="prerequisite-reading-order">', "<summary>建議閱讀順序</summary>", "",
+                  "從第一階段開始。同一階段的主題可任選順序。", ""]
+        for number, stage in enumerate(graph.reading_stages(current.prerequisites), 1):
+            lines.append(f"{number}. 第 {number} 階段")
+            lines += [f"    - {label(topic)}" for topic in stage]
+        lines += ["", "</details>", "", '<details markdown="1" id="prerequisite-tree">',
+                  "<summary>先備知識樹</summary>", "", "縮排的主題須先學習。", ""]
+        expanded = set()
+
+        def branch(topic_id, indent):
+            lines.append(f"{indent}- {label(topic_id)}")
+            if topic_id not in expanded:
+                expanded.add(topic_id)
+                for dependency in graph.topics[topic_id].prerequisites:
+                    branch(dependency, indent + "    ")
+
+        for dependency in current.prerequisites:
+            branch(dependency, "")
+        lines += ["", "</details>"]
     if current.optional_prerequisites:
-        lines.extend([
-            "",
-            "### 補充說明與應用的先備知識 { #optional-prerequisites }",
-            "",
-            *tree(current.optional_prerequisites),
-        ])
+        lines += ["", '<details markdown="1" id="optional-prerequisites">',
+                  "<summary>補充說明與應用的先備知識</summary>", ""]
+        lines += [f"- {label(topic)}" for topic in current.optional_prerequisites]
+        lines += ["", "</details>"]
+    for topic_id in sorted(missing):
+        topic = graph.topics[topic_id]
+        lines += ["", f'<details markdown="1" id="topic-{topic_id}">',
+                  f"<summary>{escape(topic.title)} · 站內待撰寫</summary>", "",
+                  topic.learning_goal or "可先自學課本中與本主題同名的章節。", ""]
+        if topic.sources:
+            lines += [f'- <a href="{escape(url)}" target="_blank" rel="noopener">{escape(title)}</a> · 查核 {escape(checked)}'
+                      for title, url, checked in topic.sources]
+        else:
+            lines.append("目前沒有經查核的免費教材連結。")
+        lines += ["", "</details>"]
+    if slug == "greens-first-identity" and heading == PREREQUISITES_HEADING:
+        lines += ["", '<details markdown="1">', "<summary>依你熟悉的內容選擇起點</summary>", "",
+                  "- 熟悉多變數微積分：先檢查是否能解釋散度定理的條件及外法向通量；若可以，直接讀定理。",
+                  "- 從基礎靜電學切入：若對外法向或通量的積分寫法不熟，先讀 C¹ 邊界與通量，再核對散度定理。",
+                  "", "[回到定理](#5-main-results) · [回到證明](#6-proofs-and-derivations)", "", "</details>"]
+        lines += ["", '<details markdown="1">', "<summary>自我檢查　證明中對哪個向量場套用散度定理？</summary>",
+                  "", r"對向量場 \(u\nabla v\) 套用散度定理；可在正文核對該向量場的散度與邊界通量。", "", "</details>"]
     return "\n".join(lines) + "\n"
 
 
-def on_page_markdown(markdown: str, page, config, files):
-    """Inject category links, prerequisite guides, and related article lists."""
-    src_uri = page.file.src_uri
+def on_page_markdown(markdown, page, config, files):
+    source = page.file.src_uri
+    if source not in edition_pages:
+        return markdown
+    slug, _ = edition_pages[source]
+    if editions[slug].get("status") == "withdrawn":
+        return "# " + article_sources[f"articles/{slug}.md"]["title"] + "\n"
+    if slug == "greens-first-identity":
+        markdown = identity_display(markdown)
+    if PRE_HEADING.search(markdown):
+        return PRE_HEADING.sub(lambda _: prerequisite_content(slug, source, PREREQUISITES_HEADING),
+                              markdown, count=1)
+    return markdown.rstrip() + "\n\n" + prerequisite_content(slug, source, "## 先備知識")
 
-    if _CATALOG is not None and src_uri == _CATALOG_INDEX:
-        return markdown.replace(_CATALOG_HEADING, _render_catalog(_CATALOG, src_uri), 1)
 
-    if _PREREQUISITES is not None and src_uri.startswith("articles/"):
-        markdown = _PREREQUISITES_RE.sub(
-            lambda _: _render_prerequisites(_PREREQUISITES, src_uri), markdown, count=1
+def identity_display(markdown):
+    """Adapt the two aligned displays in the theorem section to wide columns."""
+    start = markdown.find("\n## 5. Main Results\n")
+    end = markdown.find("\n## 6. Proofs and Derivations\n")
+    if not 0 <= start < end:
+        return markdown
+
+    def formats(match):
+        compact = match[1].replace(r"\\", " ").replace("&", "").replace(r"\quad", " ")
+        return (
+            '<div class="equation-compact" markdown="1">\n\n' + match[0] + "\n\n</div>\n\n"
+            '<div class="equation-wide" markdown="1">\n\n' + "\\[\n" + compact + "\n\\]\n\n</div>"
         )
 
-    if _CATALOG is not None and src_uri in _CATALOG.article_categories and "## Related Articles" not in markdown:
-        markdown = markdown.rstrip() + "\n" + _render_related_articles(_CATALOG, src_uri)
+    section = re.sub(
+        r"\\\[\n\\begin\{aligned\}\n(.*?)\n\\end\{aligned\}\n\\\]",
+        formats, markdown[start:end], flags=re.S,
+    )
+    return markdown[:start] + section + markdown[end:]
 
-    return markdown
+
+def on_page_context(context, page, config, nav):
+    source = page.file.src_uri
+    repo = config["repo_url"].rstrip("/")
+    contact = os.environ.get("PUBLICATION_CONTACT_EMAIL", "").strip()
+    feedback = os.environ.get("PUBLICATION_FEEDBACK_URL", "").strip()
+    if contact and not re.fullmatch(r"[^\s?@]+@[^\s?@]+\.[^\s?@]+", contact):
+        raise PluginError("PUBLICATION_CONTACT_EMAIL needs a valid email address")
+    if feedback and not feedback.startswith("https://"):
+        raise PluginError("PUBLICATION_FEEDBACK_URL needs an HTTPS URL")
+    if source == "contribution.md":
+        context["intake"] = ("mailto:" + contact + "?" + urlencode({"subject": "教材投稿"})) if contact else None
+        context["contact_request"] = repo + "/issues/new?" + urlencode({
+            "title": "詢問投稿聯絡方式",
+            "body": "我想詢問教材投稿的私下聯絡方式。此處不附稿件或個人資料。",
+        })
+    if source == CATALOG_INDEX:
+        context["catalog_groups"] = catalog.categories
+        context["article_titles"] = {uri: meta["title"] for uri, meta in article_sources.items()}
+    if source == "errata.md":
+        context["errata_groups"] = [
+            (Path(uri).stem, meta["title"], reports.get(Path(uri).stem, []))
+            for uri, meta in article_sources.items()
+        ]
+    if source in edition_pages:
+        slug, edition = edition_pages[source]
+        uri = f"articles/{slug}.md"
+        name = catalog.article_categories[uri]
+        category = catalog.categories[name]
+        version = edition["version"]
+        body = HEADING.sub("", page.content, count=1)
+        topic_field = os.environ.get("PUBLICATION_FEEDBACK_TOPIC_FIELD", "")
+        edition_field = os.environ.get("PUBLICATION_FEEDBACK_EDITION_FIELD", "")
+        feedback_target = feedback
+        if feedback:
+            address = urlsplit(feedback)
+            params = dict(parse_qsl(address.query, keep_blank_values=True))
+            for field, value in ((topic_field, slug), (edition_field, version)):
+                if field:
+                    if not re.fullmatch(r"entry\.\d+", field):
+                        raise PluginError("Feedback prefill field names must look like entry.123")
+                    params[field] = value
+            feedback_target = urlunsplit(address._replace(query=urlencode(params)))
+        context["paper"] = {
+            "slug": slug,
+            "category": name,
+            "subcategory": next((group for group, articles in category.subcategories.items() if uri in articles), None),
+            "edition": edition,
+            "notice": editions[slug].get("notice"),
+            "body": body,
+            "edition_url": edition["url"],
+            "versions": editions[slug]["editions"],
+            "topic_url": page.file.url if source == uri else files_url(uri),
+            "issues_url": repo + "/issues/new?" + urlencode({
+                "title": f"[{slug} {version}] 勘誤",
+                "body": f"文章：{slug}\n公開版次：{version}\n所在段落：\n觀察到的問題：\n",
+            }),
+            "feedback_url": feedback_target or ("mailto:" + contact + "?" + urlencode(
+                {"subject": f"教材回饋 {slug} {version}"}) if contact else None),
+        }
+
+
+def files_url(uri):
+    return uri.removesuffix(".md") + "/"

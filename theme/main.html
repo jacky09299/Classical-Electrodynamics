@@ -1,0 +1,114 @@
+{% set prefix = base_url | default('.', true) %}
+{% set is_paper = paper is defined %}
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page and not page.is_homepage %}{{ page.title | e }} · {% endif %}{{ config.site_name | e }}</title>
+  <meta name="description" content="{{ (page.meta.description if page and page.meta.description else config.site_description) | e }}">
+  {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url | e }}">{% endif %}
+  {% if is_paper %}
+    <meta name="citation_title" content="{{ page.title | e }}">
+    {% for name in paper.edition.authors %}<meta name="citation_author" content="{{ name | e }}">{% endfor %}
+    {% if paper.edition.date %}<meta name="citation_publication_date" content="{{ paper.edition.date | e }}">{% endif %}
+  {% endif %}
+  <link rel="stylesheet" href="{{ 'assets/journal.css' | url }}">
+  <script defer src="{{ 'javascripts/mathjax.js' | url }}"></script>
+  <script defer src="{{ 'assets/mathjax-tex-svg.js' | url }}"></script>
+  <script defer src="{{ 'assets/journal.js' | url }}"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳至正文</a>
+  <header class="mast">
+    <div class="frame mast-inner">
+      <a class="masthead" href="{{ '' | url }}">{{ config.site_name | e }}</a>
+      <nav aria-label="主要導覽">
+        <a href="{{ 'classical-electrodynamics/' | url }}">主題索引</a>
+        <a href="{{ 'contribution/' | url }}">投稿</a>
+        <a href="{{ 'publication-policy/' | url }}">編輯政策</a>
+        <a href="{{ 'errata/' | url }}">勘誤</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="content">
+    {% if is_paper %}
+      <article>
+        <header class="paper-heading">
+          <p class="context"><a href="{{ 'classical-electrodynamics/' | url }}">主題索引</a> / {{ paper.category | e }}{% if paper.subcategory %} / {{ paper.subcategory | e }}{% endif %}</p>
+          <h1>{{ page.title | e }}</h1>
+          {% if paper.edition.authors %}<p class="byline">{{ paper.edition.authors | join('、') | e }}</p>{% endif %}
+          <dl class="metadata">
+            <dt>公開版次</dt><dd><a href="{{ paper.edition_url | url }}">{{ paper.edition.version | e }}</a></dd>
+            {% if paper.edition.date %}<dt>發布日期</dt><dd>{{ paper.edition.date | e }}</dd>{% endif %}
+            {% if paper.edition.reviewed_on %}<dt>審閱日期</dt><dd>{{ paper.edition.reviewed_on | e }}</dd>{% endif %}
+            <dt>授權</dt><dd>{% if paper.edition.license %}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{% else %}尚未登錄{% endif %}{% if paper.edition.rights_note %} · {{ paper.edition.rights_note | e }}{% endif %}</dd>
+          </dl>
+          {% if paper.notice %}<p class="paper-notice" role="note">{{ paper.notice | e }}</p>{% endif %}
+        </header>
+        <div class="paper-layout">
+          <nav class="contents" aria-label="文章目錄">
+            {% for entry in page.toc recursive %}
+              {% if entry.level > 1 %}<a href="{{ entry.url | e }}">{{ entry.title | striptags | replace("References", "參考文獻") | replace("2. Prerequisites", "2. 先備知識") | e }}</a>{% endif %}
+              {% if entry.children and entry.level == 1 %}{{ loop(entry.children) }}{% endif %}
+            {% endfor %}
+            <a href="#citation">引用方式</a>
+            <a href="#report">勘誤與回饋</a>
+          </nav>
+          <div class="prose paper-body">
+            {{ paper.body }}
+            <section id="citation">
+              <h2>引用方式</h2>
+              <p>{% if paper.edition.authors %}{{ paper.edition.authors | join('、') | e }}。{% endif %}〈{{ page.title | e }}〉。《{{ config.site_name | e }}》，{{ paper.edition.version | e }}{% if paper.edition.date %}，{{ paper.edition.date | e }}{% endif %}。<a href="{{ paper.edition_url | url }}">本版固定網址</a>。</p>
+              {% if paper.versions | length > 1 %}
+              <p>公開版次{% for item in paper.versions %} <a href="{{ item.url | url }}">{{ item.version | e }}</a>{% endfor %} · <a href="{{ paper.topic_url | url }}">文章網址</a></p>
+              {% endif %}
+            </section>
+            <section id="report">
+              <h2>勘誤與回饋</h2>
+              <p>請附上文章識別碼 <code>{{ paper.slug | e }}</code>、公開版次 {{ paper.edition.version | e }} 和段落位置。</p>
+              <p><a href="{{ paper.issues_url | e }}">回報公開勘誤</a> · <a href="{{ ('errata/#' ~ paper.slug) | url }}">勘誤紀錄</a>{% if paper.feedback_url %} · <a href="{{ paper.feedback_url | e }}">私下回饋</a>{% endif %}</p>
+            </section>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <div class="prose standalone">
+        {{ page.content if page else '' }}
+        {% if intake is defined %}
+          {% if intake %}<p><a href="{{ intake | e }}">以電子郵件投稿</a></p>
+          {% else %}<p>私人收件地址尚未登錄。可透過<a href="{{ contact_request | e }}">公開留言詢問收件方式</a>，請勿在留言放入稿件、附件或個人資料。</p>{% endif %}
+        {% endif %}
+        {% if catalog_groups is defined %}
+          <div data-catalog-search hidden><label for="catalog-query">搜尋教材</label>
+          <input id="catalog-query" type="search" autocomplete="off" placeholder="輸入中英文主題名稱">
+          <p id="catalog-count" role="status"></p></div>
+          {% for name, category in catalog_groups.items() %}
+            <section data-catalog-group>
+              <h2>{{ name | e }}</h2><p>{{ category.description | e }}</p>
+              {% if category.articles %}<ul>{% for uri in category.articles %}<li data-catalog-item><a href="{{ (uri[:-3] ~ '/') | url }}">{{ article_titles[uri] | e }}</a></li>{% endfor %}</ul>{% endif %}
+              {% for group, articles in category.subcategories.items() %}
+                {% if articles %}<section data-catalog-section>
+                  <h3>{{ group | e }}</h3>
+                  <ul>{% for uri in articles %}<li data-catalog-item><a href="{{ (uri[:-3] ~ '/') | url }}">{{ article_titles[uri] | e }}</a></li>{% endfor %}</ul>
+                </section>{% endif %}
+              {% endfor %}
+            </section>
+          {% endfor %}
+        {% endif %}
+        {% if errata_groups is defined %}
+          {% for slug, title, reports in errata_groups %}
+            <details id="{{ slug | e }}">
+              <summary>{{ title | e }}</summary>
+              {% if reports %}
+                <ul>{% for item in reports %}<li>{{ item.date | e }} · {{ item.version | e }} · {{ item.status | e }}。{{ item.summary | e }}{% if item.url %} <a href="{{ item.url | e }}">處理紀錄</a>{% endif %}</li>{% endfor %}</ul>
+              {% else %}<p>目前沒有已登錄的公開勘誤。</p>{% endif %}
+            </details>
+          {% endfor %}
+        {% endif %}
+      </div>
+    {% endif %}
+  </main>
+  <footer class="frame foot"><span>{{ config.site_name | e }}</span><a href="{{ 'about/' | url }}">關於教材</a></footer>
+</body>
+</html>

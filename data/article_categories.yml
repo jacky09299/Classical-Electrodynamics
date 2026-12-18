@@ -1,7 +1,7 @@
 # Category and subcategory order controls the catalogue and sidebar.
 # List each article once using its filename without .md.
 Pure Mathematics:
-  description: '不涉及任何物理背景的純數學理論與工具（如向量分析積分定理、$\mathbb{R}^n$ 拓撲與實分析、線性代數、微分方程基礎、函數空間、廣義函數與特殊函數等），作為後續各單元的先備知識。'
+  description: '不涉及任何物理背景的純數學理論與工具（如向量分析積分定理、歐幾里得空間拓撲與實分析、線性代數、微分方程基礎、函數空間、廣義函數與特殊函數等），作為後續各單元的先備知識。'
   subcategories:
     Topology and Real Analysis:
       - rn-topology

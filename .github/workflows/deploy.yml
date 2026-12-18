@@ -35,6 +35,11 @@ jobs:
         run: python scripts/check_articles.py
 
       - name: Build site with strict checks
+        env:
+          PUBLICATION_CONTACT_EMAIL: ${{ vars.PUBLICATION_CONTACT_EMAIL }}
+          PUBLICATION_FEEDBACK_URL: ${{ vars.PUBLICATION_FEEDBACK_URL }}
+          PUBLICATION_FEEDBACK_TOPIC_FIELD: ${{ vars.PUBLICATION_FEEDBACK_TOPIC_FIELD }}
+          PUBLICATION_FEEDBACK_EDITION_FIELD: ${{ vars.PUBLICATION_FEEDBACK_EDITION_FIELD }}
         run: mkdocs build --strict
 
       - name: Upload Pages artifact

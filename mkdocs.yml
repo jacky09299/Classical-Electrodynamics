@@ -1,64 +1,51 @@
 site_name: 古典電動力學的數學基礎
-site_description: Mathematical Foundations of Classical Electrodynamics — 開放式數學補充教材
+site_description: 古典電動力學的開放式繁體中文數學教材
 site_url: https://jacky09299.github.io/Classical-Electrodynamics/
 repo_url: https://github.com/jacky09299/Classical-Electrodynamics
-repo_name: jacky09299/Classical-Electrodynamics
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
 
 hooks:
   - hooks/cross_ref.py
 
 watch:
   - data
+  - theme
 
 theme:
-  name: material
-  language: zh-TW
-  features:
-    - navigation.tabs
-    - navigation.sections
-    - navigation.indexes
-    - navigation.top
-    - search.suggest
-    - search.highlight
-    - toc.follow
-    - content.code.copy
-  palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: indigo
-      accent: blue
-      toggle:
-        icon: material/brightness-7
-        name: 切換至深色模式
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: indigo
-      accent: blue
-      toggle:
-        icon: material/brightness-4
-        name: 切換至淺色模式
+  name: null
+  custom_dir: theme
+
+plugins:
+  - search:
+      lang: zh
 
 markdown_extensions:
-  - admonition
   - attr_list
   - footnotes
   - md_in_html
+  - tables
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.details
   - pymdownx.superfences
   - toc:
       permalink: true
+      slugify: !!python/name:markdown.extensions.toc.slugify_unicode
 
-extra_javascript:
-  - javascripts/mathjax.js
-  - https://unpkg.com/mathjax@3/es5/tex-chtml.js
+validation:
+  links:
+    anchors: warn
+    not_found: warn
+  nav:
+    omitted_files: info
 
 nav:
-  - Home: index.md
-  - Classical Electrodynamics:
-      - classical-electrodynamics/index.md
-      # Article groups are generated from data/article_categories.yml.
-  - Article Template: article-template.md
-  - Contribution: contribution.md
-  - About: about.md
+  - 首頁: index.md
+  - 主題索引: classical-electrodynamics/index.md
+  - 投稿: contribution.md
+  - 編輯政策: publication-policy.md
+  - 勘誤: errata.md
+  - 關於: about.md
+  - 稿件範例: article-template.md

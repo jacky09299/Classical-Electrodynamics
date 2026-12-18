@@ -1,0 +1,53 @@
+# Article license follows the repository content license. Record author and dates when confirmed.
+c1-boundaries-and-outward-normals:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+ck-functions-on-closures:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+finite-perimeter-and-gauss-green:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+gauss-divergence-theorem:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+greens-first-identity:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+greens-functions-for-poissons-equation:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+greens-second-identity:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+lorentz-force-and-power:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+lorentz-transformations-and-proper-time:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+relativistic-momentum-and-energy:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+relativistic-motion-in-a-uniform-magnetic-field:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+rn-topology:
+  editions:
+    - version: P1
+      license: CC BY 4.0
+uniqueness-of-dirichlet-problem:
+  editions:
+    - version: P1
+      license: CC BY 4.0

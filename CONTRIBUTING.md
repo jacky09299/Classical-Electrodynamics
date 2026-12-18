@@ -1,45 +1,30 @@
-# 貢獻指南（Contributing Guidelines）
+# 編輯維護指南
 
-感謝您考慮為 **古典電動力學的數學基礎（Mathematical Foundations of Classical Electrodynamics）** 貢獻內容。本專案旨在建立一份嚴謹、可獨立閱讀且持續擴充的開放式數學補充教材。
+作者使用[投稿入口](docs/contribution.md)，可提交學術慣用的 Markdown、LaTeX、圖檔和參考文獻。分類與先備不要求作者填網站欄位。
 
-## 可以貢獻的項目
+## 私下案卷
 
-- 新增文章並標註所屬的物理主題分類
-- 補充既有推導中省略的步驟與邊界條件討論
-- 修正數學錯誤、定理條件遺漏或符號不一致
-- 改善物理詮釋與電磁學應用案例
-- 補充可靠的學術參考文獻與排版修正
-
-## 數學品質要求
-
-提交或修改文章時，請遵守以下標準：
-
-1. **明確定義**：重要符號、函數空間（如 $C^k(\overline{\Omega})$、$L^2(\Omega)$）與區域幾何須先界定。
-2. **完整假設**：清楚列出定理或推導成立所需條件（區域有界性、連通性、邊界光滑度、正則性、無窮遠漸近條件等）。
-3. **推導透明**：避免未經說明的「顯然」、「容易證明」跳步；若引用外部定理（如 Gauss 散度定理、弱極大值原理），應明確指出該定理名稱與前提。
-4. **先備知識規範**：在 frontmatter 填寫超出微積分與大學以前數學範圍的直接先備主題 ID。站內尚無文章時，將主題及其直接先備 ID 登記至 `data/planned_articles.yml`。網站會在 `Prerequisites` 自動產生閱讀階段與知識樹。
-5. **統一格式與永久網址**：依文章模板撰寫，將文章直接置於 `docs/articles/<slug>.md`，並在 `data/article_categories.yml` 登記一次。分類頁與側邊導覽會使用這份分類檔，文章網址沿用檔名。[文章撰寫模板](docs/article-template.md)
-
-## 參考資料與版權原則
-
-- **嚴禁複製受版權保護教科書的大段文字、推導段落或圖表**（包含 J. D. Jackson《Classical Electrodynamics》等教材）。
-- 請以自己的語言整理數學內容，在正文用 `[1]`、`[2]` 等編號引註，並在文末 `References` 列出對應文獻。
-- 除另有說明外，本專案程式碼採用 MIT License，教材文字內容採用 CC BY 4.0（詳見 [LICENSE](LICENSE)）。
-
-## 本機檢查與測試
-
-提交 Pull Request 前，請於本機虛擬環境執行以下檢查：
+案卷設在公開工作目錄之外。以下指令使用已啟用虛擬環境的 Python。稿件、圖檔、預覽、確認原件和聯絡資料皆由本案人員限權保管。編輯指定審稿者，先查利益衝突，並在寄回作者前清除姓名、轉寄內容、檔名及檔案屬性中的身分線索。
 
 ```bash
-python scripts/check_articles.py
-mkdocs build --strict
+python scripts/editorial.py --archive "$EDITORIAL_ARCHIVE" --help
 ```
 
-亦可啟動 `mkdocs serve` 在瀏覽器實際確認 LaTeX 公式、內部連結與排版是否正常。
+| 步驟 | 指令 |
+| --- | --- |
+| 收件與修訂 | `receive` 登記稿件、署名、聯絡方式與圖檔；`revise` 接收下一稿件版次。 |
+| 審閱 | `assign` 記錄審稿者與回覆日期；`review-packet` 匯出本案稿件、圖檔與修訂差異；`review` 記錄同版結論。 |
+| 寄出校樣 | `preview` 產出單檔 HTML。用瀏覽器離線核對公式、圖檔與引註。優先從校樣列印 PDF，核對後用 `record-pdf` 登記確實要寄出的附件。PDF 登記使用 Poppler 的 `pdfinfo` 核對版次。 |
+| 同版確認 | `confirm --format pdf` 或 `confirm --format html` 登記原信與權利確認檔。作者在原信串回覆版次、署名、CC BY 4.0 與素材權利；編輯留存附件 SHA-256。 |
+| 發布檢核 | `publish` 檢查學術核可、作者確認與建置結果，將核可內容寫入本站工作目錄。 |
+| 追蹤與處理 | `status` 查看版次、確認及公開對照；`time` 記錄各步驟分鐘數；`pause`、`resume`、`withdraw` 記錄私下流程狀態。 |
+| 公開勘誤 | `erratum` 登記公開結果；修訂投稿以 `publish --correction` 發布另一版；`retract` 保留公開網址及撤稿說明。 |
 
-## Pull Request 流程
+`publish` 的日期指本機核准發布日。正式上線前用桌面與手機核對公式、引用、段落錨點，以及先備來回。發行程序與主要驗收門檻見設計書。每次核可或重大更新後，以加密異地備份保管案卷，並測試可還原。
 
-1. Fork 本 Repository 並從 `main` 建立新分支（branch）。
-2. 新增或修改 Markdown 文章，完成本機 `check_articles.py` 與 `mkdocs build --strict` 驗證。
-3. 提交 Pull Request，並依 Pull Request 範本填寫檢查項目與參考來源。
-4. 經內容與數學正確性審查後合併至 `main`，系統將自動建置並更新網站。
+## 公開內容
+
+- 文章使用一個頂層標題與有內容的參考文獻。定理條件、符號與推導由審稿者核對。
+- 文章識別碼用於穩定網址。分類統一記錄在 `data/article_categories.yml`，站內待撰寫的先備填學習目標，並逐項標記免費來源的查核日期。發布前人工查核外部來源是否免費且可開啟。
+- 變動數學假設、證明、物理解釋或引用範圍時，另立稿件版次並重新核對。涉及第三方素材時保留必要的公開權利註記。
+- 私下稿件、意見、確認原件、未去識別試讀紀錄及案卷均保存在公開工作目錄外。

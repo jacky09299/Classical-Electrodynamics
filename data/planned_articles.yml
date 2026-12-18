@@ -1,72 +1,98 @@
-# 尚未撰寫之先備數學主題清單（供自動建立完整先備知識樹）
-# 發布時將先備主題 ID 清單移入同名文章的 frontmatter，再移除此處的項目。
-
 lebesgue-l1-and-convergence-theorems:
-  title: "Lebesgue 可積空間 L¹(Ω) 與極限收斂定理"
+  title: Lebesgue 可積空間 L¹(Ω) 與極限收斂定理
   prerequisites: []
-
+  learning_goal: 能判斷函數何時屬於 L¹，並指出可支配收斂定理對極限與積分交換的條件。
+  sources:
+  - title: John K. Hunter，Notes on Partial Differential Equations，§1.4 與 §3.B
+    url: https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=9
+    checked_on: '2026-12-18'
 radon-and-hausdorff-measures:
-  title: "Radon 測度與 Hausdorff 測度"
+  title: Radon 測度與 Hausdorff 測度
   prerequisites:
-    - lebesgue-l1-and-convergence-theorems
-    - rn-topology
-
+  - lebesgue-l1-and-convergence-theorems
+  - rn-topology
+  learning_goal: 能區分 Radon 測度和 Hausdorff 測度，並解釋邊界面積如何以 Hausdorff 測度表示。
 rectifiable-sets-and-blow-ups:
-  title: "可求長集合與 Radon 測度的放大極限"
+  title: 可求長集合與 Radon 測度的放大極限
   prerequisites:
-    - radon-and-hausdorff-measures
-
+  - radon-and-hausdorff-measures
+  learning_goal: 能說明可求長集合的局部幾何結構，以及放大極限如何描述切空間。
 finite-perimeter-compactness:
-  title: "局部周長緊緻性、光滑逼近與等周不等式"
+  title: 局部周長緊緻性、光滑逼近與等周不等式
   prerequisites:
-    - radon-and-hausdorff-measures
-    - gauss-divergence-theorem
-
+  - radon-and-hausdorff-measures
+  - gauss-divergence-theorem
+  learning_goal: 能區分周長的下半連續性、緊緻性與光滑逼近各自提供的結論。
 ck-function-spaces-and-hypersurfaces:
-  title: "高維 Cᵏ(Ω̄) 函數空間與逐段 C¹ 超曲面"
+  title: 高維 Cᵏ(Ω̄) 函數空間與逐段 C¹ 超曲面
   prerequisites:
-    - ck-functions-on-closures
-    - c1-boundaries-and-outward-normals
-
+  - ck-functions-on-closures
+  - c1-boundaries-and-outward-normals
+  learning_goal: 能辨認高維區域的閉包正則性和逐段 C¹ 邊界條件，並追蹤散度定理適用的邊界部分。
+  sources:
+  - title: John K. Hunter，Notes on Partial Differential Equations，§1.8、§1.10
+    url: https://www.math.ucdavis.edu/~hunter/pdes/ch1.pdf
+    checked_on: '2026-12-18'
 l2-inner-product-spaces:
-  title: "L²(Ω) 複內積空間與對稱算子"
+  title: L²(Ω) 複內積空間與對稱算子
   prerequisites:
-    - lebesgue-l1-and-convergence-theorems
-
+  - lebesgue-l1-and-convergence-theorems
+  learning_goal: 能寫出 L² 的複內積，並在檢查算子對稱性時辨認共軛和邊界條件。
 asymptotic-decay-and-unbounded-domains:
-  title: "無界區域漸近分析與 O(|x|⁻²) 邊界條件"
+  title: 無界區域漸近分析與 O(|x|⁻²) 邊界條件
   prerequisites:
-    - rn-topology
-
+  - rn-topology
+  learning_goal: 能用大 O 記號檢查外部區域截斷後的邊界項是否趨零。
 weak-maximum-principle-and-sobolev-spaces:
-  title: "橢圓方程弱極大值原理與 Sobolev 空間 H¹(Ω)"
+  title: 橢圓方程弱極大值原理與 Sobolev 空間 H¹(Ω)
   prerequisites:
-    - rn-topology
-    - lebesgue-l1-and-convergence-theorems
-
+  - rn-topology
+  - lebesgue-l1-and-convergence-theorems
+  learning_goal: 能說明 H¹ 的弱導數及邊界條件如何進入弱極大值原理。
+  sources:
+  - title: John K. Hunter，Notes on Partial Differential Equations，Sobolev spaces
+    url: https://www.math.ucdavis.edu/~hunter/pdes/ch3.pdf
+    checked_on: '2026-12-18'
 distributions-and-dirac-delta:
-  title: "廣義函數、測試函數空間與 Dirac Delta 分佈"
+  title: 廣義函數、測試函數空間與 Dirac Delta 分佈
   prerequisites:
-    - ck-function-spaces-and-hypersurfaces
-    - lebesgue-l1-and-convergence-theorems
-
+  - ck-function-spaces-and-hypersurfaces
+  - lebesgue-l1-and-convergence-theorems
+  learning_goal: 能用測試函數定義 Dirac 分佈，並解讀基本解滿足的分佈方程。
+  sources:
+  - title: John K. Hunter，Notes on Partial Differential Equations，§3.3 Distributions
+    url: https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=57
+    checked_on: '2026-12-18'
 elliptic-dirichlet-existence:
-  title: "橢圓偏微分方程解的存在性理論"
+  title: 橢圓偏微分方程解的存在性理論
   prerequisites:
-    - rn-topology
-    - weak-maximum-principle-and-sobolev-spaces
-
+  - rn-topology
+  - weak-maximum-principle-and-sobolev-spaces
+  learning_goal: 能區分狄利克雷問題的存在性、唯一性，以及解所處的函數空間。
+  sources:
+  - title: John K. Hunter，Notes on Partial Differential Equations，Elliptic PDEs
+    url: https://www.math.ucdavis.edu/~hunter/pdes/ch4.pdf
+    checked_on: '2026-12-18'
 dirichlet-energy-and-variational-methods:
-  title: "變分法與 Dirichlet 能量泛函"
+  title: 變分法與 Dirichlet 能量泛函
   prerequisites:
-    - greens-first-identity
-
+  - greens-first-identity
+  learning_goal: 能寫出 Dirichlet 能量，並辨認變分時保持固定的邊界資料。
+  sources:
+  - title: John K. Hunter，Elliptic PDEs，§4.2 Variational formulation
+    url: https://www.math.ucdavis.edu/~hunter/m218a_09/pde_notes.pdf#page=94
+    checked_on: '2026-12-18'
 sturm-liouville-theory:
-  title: "Sturm–Liouville 理論與特徵函數正交性"
+  title: Sturm–Liouville 理論與特徵函數正交性
   prerequisites:
-    - l2-inner-product-spaces
-
+  - l2-inner-product-spaces
+  learning_goal: 能解釋 Sturm–Liouville 問題的邊界條件和特徵函數正交性。
+  sources:
+  - title: MIT OpenCourseWare，Lecture 27，Sturm–Liouville theory
+    url: https://ocw.mit.edu/courses/3-016-mathematics-for-materials-scientists-and-engineers-fall-2005/resources/lecture_27/
+    checked_on: '2026-12-18'
 laplacian-eigenfunction-expansions:
-  title: "可分離區域上的 Laplacian 特徵函數展開"
+  title: 可分離區域上的 Laplacian 特徵函數展開
   prerequisites:
-    - sturm-liouville-theory
+  - sturm-liouville-theory
+  learning_goal: 能辨認可分離區域的特徵值問題和展開係數所對應的內積。

@@ -16,6 +16,8 @@ class Topic:
     prerequisites: tuple[str, ...]
     optional_prerequisites: tuple[str, ...]
     src_uri: str | None
+    learning_goal: str
+    sources: tuple[tuple[str, str, str], ...]
 
 
 def parse_frontmatter(path: Path) -> tuple[dict | None, str]:
@@ -43,11 +45,24 @@ def _topic_ids(meta: dict, field: str, source: str) -> tuple[str, ...]:
 def _topic(meta: dict, src_uri: str | None, source: str) -> Topic:
     if not isinstance(meta, dict) or not isinstance(meta.get("title"), str) or not meta["title"].strip():
         raise ValueError(f"{source}: expected a topic with a non-empty title")
+    goal = meta.get("learning_goal", "")
+    sources = meta.get("sources", [])
+    if not isinstance(goal, str):
+        raise ValueError(f"{source}: learning_goal must be text")
+    if not isinstance(sources, list) or any(
+        not isinstance(item, dict) or not isinstance(item.get("title"), str)
+        or not isinstance(item.get("url"), str) or not item["url"].startswith("https://")
+        or not isinstance(item.get("checked_on"), str)
+        for item in sources
+    ):
+        raise ValueError(f"{source}: sources must have a title, HTTPS URL and check date")
     return Topic(
         meta["title"],
         _topic_ids(meta, "prerequisites", source),
         _topic_ids(meta, "optional_prerequisites", source),
         src_uri,
+        goal,
+        tuple((item["title"], item["url"], item["checked_on"]) for item in sources),
     )
 
 

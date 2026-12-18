@@ -1,12 +1,15 @@
 window.MathJax = {
   tex: {
-    inlineMath: [["\\(", "\\)"], ["$", "$"]],
-    displayMath: [["\\[", "\\]"], ["$$", "$$"]],
-    processEscapes: true,
-    processEnvironments: true
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    packages: {'[-]': ['require', 'autoload', 'html']},
+    processEnvironments: false,
+    processRefs: false
   },
+  svg: {fontCache: 'local'},
   options: {
-    ignoreHtmlClass: ".*|",
-    processHtmlClass: "arithmatex"
+    enableMenu: false,
+    ignoreHtmlClass: '.*|',
+    processHtmlClass: 'arithmatex'
   }
 };

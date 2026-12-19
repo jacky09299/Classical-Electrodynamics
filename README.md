@@ -38,7 +38,7 @@ GitHub Pages 採用 GitHub Actions 建置靜態網站。部署工作流程會在
 
 | 變數 | 內容 |
 | --- | --- |
-| `PUBLICATION_CONTACT_EMAIL` | 對外收件用信箱。留空時，投稿頁提供公開詢問收件方式的入口。 |
+| `PUBLICATION_CONTACT_EMAIL` | Gmail 投稿草稿預填的收件地址。留空時，投稿頁提供公開詢問收件方式的入口。 |
 | `PUBLICATION_FEEDBACK_URL` | 選用的匿名 Google 表單 HTTPS 網址。 |
 | `PUBLICATION_FEEDBACK_TOPIC_FIELD` | 表單的主題識別碼欄位，例如 `entry.12345`。 |
 | `PUBLICATION_FEEDBACK_EDITION_FIELD` | 表單的公開版次欄位，例如 `entry.67890`。 |

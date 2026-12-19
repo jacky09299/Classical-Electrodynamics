@@ -76,7 +76,7 @@
       <div class="prose standalone">
         {{ page.content if page else '' }}
         {% if intake is defined %}
-          {% if intake %}<p><a href="{{ intake | e }}">以電子郵件投稿</a></p>
+          {% if intake %}<p><a href="{{ intake | e }}" target="_blank" rel="noopener">在 Gmail 撰寫投稿信</a></p>
           {% else %}<p>私人收件地址尚未登錄。可透過<a href="{{ contact_request | e }}">公開留言詢問收件方式</a>，請勿在留言放入稿件、附件或個人資料。</p>{% endif %}
         {% endif %}
         {% if catalog_groups is defined %}

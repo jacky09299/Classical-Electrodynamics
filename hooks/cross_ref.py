@@ -217,7 +217,10 @@ def on_page_context(context, page, config, nav):
     if feedback and not feedback.startswith("https://"):
         raise PluginError("PUBLICATION_FEEDBACK_URL needs an HTTPS URL")
     if source == "contribution.md":
-        context["intake"] = ("mailto:" + contact + "?" + urlencode({"subject": "教材投稿"})) if contact else None
+        context["intake"] = None
+        if contact:
+            compose = urlencode({"view": "cm", "fs": "1", "to": contact, "su": "教材投稿"})
+            context["intake"] = f"https://mail.google.com/mail/?{compose}"
         context["contact_request"] = repo + "/issues/new?" + urlencode({
             "title": "詢問投稿聯絡方式",
             "body": "我想詢問教材投稿的私下聯絡方式。此處不附稿件或個人資料。",

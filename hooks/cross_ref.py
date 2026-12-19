@@ -173,6 +173,17 @@ def prerequisite_content(slug, source, heading):
 
 def on_page_markdown(markdown, page, config, files):
     source = page.file.src_uri
+    if source == "article-template.md":
+        example = Path(config["docs_dir"], "assets", "manuscript.txt").read_text(encoding="utf-8").rstrip()
+        rendered = re.sub(r"^#{1,4}(?= )", lambda match: "##" + match[0], example, flags=re.M)
+        rendered = rendered.replace("](flux-plane.png)", "](assets/flux-plane.png)")
+        preview = (
+            '<section class="manuscript-example" markdown="1">\n\n'
+            + rendered
+            + '\n\n</section>\n\n<details markdown="1">\n<summary>查看 Markdown 原始稿</summary>\n\n'
+            + "````markdown\n" + example + "\n````\n\n</details>"
+        )
+        return markdown.replace("<!-- manuscript-example -->", preview, 1)
     if source not in edition_pages:
         return markdown
     slug, _ = edition_pages[source]

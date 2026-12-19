@@ -1,21 +1,32 @@
-# 文章標題
+# 均勻向量場穿過平面的通量
 
 ## 摘要
 
-簡介內容、適用條件及用途。
+計算常向量場穿過一片平面的通量，說明面積、場的方向與法向量如何決定結果的大小和正負。
 
-## 正文
+## 定義與假設
 
-說明定義、定理或物理模型，並提供可核對的來源。
+設 \(S\) 是面積為 \(A\) 的有向平面片，\(\mathbf{n}\) 為選定的單位法向量，\(\mathbf{F}\) 為非零的常向量場。向量場穿過 \(S\) 的通量定義為 \(\Phi=\iint_S\mathbf{F}\cdot\mathbf{n}\,dS\) [1]。
 
-行內公式示例 \(f(x)\)。
+![平面片的截面及向量方向。單位法向量垂直於平面，向量場與法向量夾角為 θ。](flux-plane.png)
+
+**圖 1.** 有向平面片 \(S\) 的截面示意，\(\theta\) 為 \(\mathbf{F}\) 與 \(\mathbf{n}\) 的夾角。圖為自行繪製，隨稿以 CC BY 4.0 提供。
+
+## 通量的計算
+
+圖 1 的 \(\mathbf{F}\) 和 \(\mathbf{n}\) 在整片平面上都相同，所以內積可以提出積分。接著用內積的夾角公式改寫 [1]。
 
 \[
-f(x)=x^2.
+\begin{aligned}
+\Phi &= (\mathbf{F}\cdot\mathbf{n})\iint_S dS \\
+     &= A\lVert\mathbf{F}\rVert\cos\theta.
+\end{aligned}
 \]
 
-如有圖檔，隨信附上，並在稿件用相對路徑引用。圖說應交代圖意及來源。
+## 算例與解讀
+
+若 \(A=2\)、\(\lVert\mathbf{F}\rVert=3\)、\(\theta=60^\circ\)，則通量是 \(2\cdot3\cdot\tfrac12=3\)。若將曲面取向反轉，法向量變成 \(-\mathbf{n}\)，通量便變成 \(-3\)。向量場與平面平行時，內積為零，通量也為零。
 
 ## 參考文獻
 
-1. 作者，書名或論文名，版次或期刊，年份，章節／頁碼／定理編號，網址（若有）。
+1. Gilbert Strang、Edwin “Jed” Herman，[*Calculus Volume 3*](https://openstax.org/books/calculus-volume-3/pages/6-6-surface-integrals)，OpenStax，2016，§6.6「Surface Integrals」，式 (6.20)。

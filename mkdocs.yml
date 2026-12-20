@@ -1,0 +1,51 @@
+site_name: 古典電動力學的數學基礎
+site_description: 古典電動力學的開放式繁體中文數學教材
+site_url: https://jacky09299.github.io/Classical-Electrodynamics/
+repo_url: https://github.com/jacky09299/Classical-Electrodynamics
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+
+hooks:
+  - hooks/cross_ref.py
+
+watch:
+  - data
+  - theme
+
+theme:
+  name: null
+  custom_dir: theme
+
+plugins:
+  - search:
+      lang: zh
+
+markdown_extensions:
+  - attr_list
+  - footnotes
+  - md_in_html
+  - tables
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+      slugify: !!python/name:markdown.extensions.toc.slugify_unicode
+
+validation:
+  links:
+    anchors: warn
+    not_found: warn
+  nav:
+    omitted_files: info
+
+nav:
+  - 首頁: index.md
+  - 主題索引: classical-electrodynamics/index.md
+  - 投稿: contribution.md
+  - 編輯政策: publication-policy.md
+  - 勘誤: errata.md
+  - 關於: about.md
+  - 稿件範例: article-template.md

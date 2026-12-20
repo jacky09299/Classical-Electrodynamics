@@ -1,0 +1,45 @@
+---
+prerequisites:
+  - c1-boundaries-and-outward-normals
+optional_prerequisites:
+  - gauss-divergence-theorem
+---
+
+# 均勻向量場穿過平面的通量
+
+## 摘要
+
+計算常向量場穿過一片平面的通量，說明面積、場的方向與法向量如何決定結果的大小和正負。
+
+## 先備知識
+
+- **必讀**　先理解有向曲面的單位法向量和通量積分。讀「定義與假設」時，要能在圖 1 辨認垂直於平面的單位向量，並分辨法向分量與面積元素。
+- **基礎運算**　要會向量內積及其夾角公式，才能在「通量的計算」把內積換成含 \(\cos\theta\) 的式子。
+- **延伸**　散度定理可用來連結封閉曲面的總通量與體積積分。算本篇的開放平面片時用不到。
+
+## 定義與假設
+
+設 \(S\) 是面積為 \(A\) 的有向平面片，\(\mathbf{n}\) 為選定的單位法向量，\(\mathbf{F}\) 為非零的常向量場。向量場穿過 \(S\) 的通量定義為 \(\Phi=\iint_S\mathbf{F}\cdot\mathbf{n}\,dS\) [1]。
+
+![平面片的截面及向量方向。單位法向量垂直於平面，向量場與法向量夾角為 θ。](flux-plane.png)
+
+**圖 1.** 有向平面片 \(S\) 的截面示意，\(\theta\) 為 \(\mathbf{F}\) 與 \(\mathbf{n}\) 的夾角。圖為自行繪製，隨稿以 CC BY 4.0 提供。
+
+## 通量的計算
+
+圖 1 的 \(\mathbf{F}\) 和 \(\mathbf{n}\) 在整片平面上都相同，所以內積可以提出積分。接著用內積的夾角公式改寫 [1]。
+
+\[
+\begin{aligned}
+\Phi &= (\mathbf{F}\cdot\mathbf{n})\iint_S dS \\
+     &= A\lVert\mathbf{F}\rVert\cos\theta.
+\end{aligned}
+\]
+
+## 算例與解讀
+
+若 \(A=2\)、\(\lVert\mathbf{F}\rVert=3\)、\(\theta=60^\circ\)，則通量是 \(2\cdot3\cdot\tfrac12=3\)。若將曲面取向反轉，法向量變成 \(-\mathbf{n}\)，通量便變成 \(-3\)。向量場與平面平行時，內積為零，通量也為零。
+
+## 參考文獻
+
+1. Gilbert Strang、Edwin “Jed” Herman，[*Calculus Volume 3*](https://openstax.org/books/calculus-volume-3/pages/6-6-surface-integrals)，OpenStax，2016，§6.6「Surface Integrals」，式 (6.20)。
